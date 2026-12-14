@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日快乐！</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body {
+    background: linear-gradient(135deg, #ffd6e8 0%, #ffe9f3 50%, #e8f4ff 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 背景漂浮气球 */
+  .balloon {
+    position: absolute;
+    bottom: -120px;
+    width: 60px;
+    height: 75px;
+    border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+    opacity: 0.85;
+    animation: floatUp linear infinite;
+    z-index: 1;
+  }
+  .balloon::after {
+    content: "";
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background: #999;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(-3deg); }
+    50%  { transform: translateY(-55vh) rotate(3deg); }
+    100% { transform: translateY(-110vh) rotate(-3deg); }
+  }
+
+  /* 主卡片 */
+  .card {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px 30px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 30px;
+    box-shadow: 0 15px 40px rgba(255,120,170,0.25);
+    max-width: 90%;
+    width: 520px;
+  }
+
+  h1 {
+    font-size: 2.4rem;
+    color: #ff6fa5;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 0 #fff;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  h2 { color: #ff6fa5; font-size: 1.8rem; margin-bottom: 20px; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .name {
+    font-size: 1.6rem;
+    color: #ff8fb8;
+    margin: 8px 0 18px;
+    font-weight: bold;
+  }
+
+  .wish {
+    font-size: 1.1rem;
+    color: #6b5b7a;
+    line-height: 1.9;
+    margin-bottom: 25px;
+  }
+
+  /* 蛋糕 */
+  .cake {
+    width: 180px;
+    margin: 10px auto 20px;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cake .plate {
+    width: 180px; height: 14px;
+    background: #ffd1dc;
+    border-radius: 50%;
+    margin: 0 auto;
+  }
+  .cake .layer-bottom {
+    width: 160px; height: 55px;
+    background: #ffb6c9;
+    border-radius: 12px 12px 0 0;
+    margin: 0 auto;
+    position: relative;
+  }
+  .cake .layer-top {
+    width: 110px; height: 45px;
+    background: #ff9ebd;
+    border-radius: 10px 10px 0 0;
+    margin: 0 auto;
+    position: relative;
+  }
+  .cake .cream {
+    position: absolute;
+    top: -8px; left: 0; right: 0;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .candle {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 28px;
+    background: #ff6fa5;
+    border-radius: 3px;
+  }
+  .flame {
+    position: absolute;
+    top: -14px; left: 50%;
+    transform: translateX(-50%);
+    width: 12px; height: 18px;
+    background: radial-gradient(circle at 50% 30%, #fff6a8, #ffb347 60%, #ff7b39);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: flicker 0.4s infinite alternate;
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .flame.out { opacity: 0; transform: translateX(-50%) scale(0.2); }
+  @keyframes flicker {
+    from { transform: translateX(-50%) scale(1); }
+    to   { transform: translateX(-50%) scale(1.15); }
+  }
+  .hint { font-size: 0.95rem; color: #b8a5c4; margin-bottom: 15px; }
+
+  .btn {
+    display: inline-block;
+    padding: 12px 32px;
+    background: linear-gradient(135deg, #ff8fb8, #ff6fa5);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(255,111,165,0.4);
+    transition: transform 0.2s;
+    margin: 5px;
+  }
+  .btn:hover { transform: scale(1.06); }
+  .btn.ghost {
+    background: #fff;
+    color: #ff6fa5;
+    box-shadow: 0 4px 12px rgba(255,111,165,0.2);
+  }
+
+  #confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .sub { margin-top: 15px; font-size: 0.9rem; color: #b8a5c4; }
+
+  .timer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .timer .unit {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 10px;
+    width: 78px;
+    box-shadow: 0 6px 15px rgba(255,111,165,0.2);
+  }
+  .timer .num { font-size: 2rem; font-weight: bold; color: #ff6fa5; }
+  .timer .label { font-size: 0.85rem; color: #b8a5c4; margin-top: 4px; }
+
+  .wish-pop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .wish-pop .inner {
+    background: #fff;
+    border-radius: 24px;
+    padding: 30px;
+    width: 85%;
+    max-width: 420px;
+    text-align: center;
+  }
+  .wish-pop .inner h3 { color: #ff6fa5; margin-bottom: 12px; font-size: 1.5rem; }
+  .wish-pop .inner p { color: #6b5b7a; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- 倒计时页（默认就显示，不依赖 JS） -->
+<div class="card" id="countdownBox">
+  <h2>🎁 生日倒计时 🎁</h2>
+  <div class="timer">
+    <div class="unit"><div class="num" id="d">--</div><div class="label">天</div></div>
+    <div class="unit"><div class="num" id="h">--</div><div class="label">时</div></div>
+    <div class="unit"><div class="num" id="m">--</div><div class="label">分</div></div>
+    <div class="unit"><div class="num" id="s">--</div><div class="label">秒</div></div>
+  </div>
+  <p class="sub">距离你的生日还有这么久</p>
+</div>
+
+<!-- 生日主页面 -->
+<div class="card" id="mainCard" style="display:none;">
+  <h1>🎂 生日快乐 🎂</h1>
+  <div class="name" id="name">亲爱的朋友</div>
+  <div class="wish" id="wish">
+    愿你新的一岁，平安喜乐，万事顺遂，<br>
+    眼里有光，心中有爱，想要的都拥有！
+  </div>
+
+  <div class="cake" id="cake" title="点一下吹蜡烛">
+    <div class="layer-top">
+      <div class="cream"></div>
+      <div class="candle"><div class="flame" id="flame"></div></div>
+    </div>
+    <div class="layer-bottom"><div class="cream"></div></div>
+    <div class="plate"></div>
+  </div>
+
+  <div class="hint" id="hint">💡 点一下蛋糕，就能吹灭蜡烛</div>
+
+  <button class="btn" onclick="fire()">🎉 点我放礼花</button>
+  <button class="btn ghost" onclick="relight()">🕯️ 重新点亮蜡烛</button>
+</div>
+
+<!-- 吹完蜡烛祝福弹窗 -->
+<div class="wish-pop" id="wishPop">
+  <div class="inner">
+    <h3>✨ 愿望成真 ✨</h3>
+    <p id="wishText">许个愿吧，一定会实现的！</p>
+    <button class="btn" onclick="closePop()">好哒</button>
+  </div>
+</div>
+
+<script>
+  // ============ 在这里改生日日期（年-月-日 时:分）============
+  var BIRTHDAY = "2026-12-15 00:00";
+  // ==========================================================
+
+  var colors = ['#ff9ebd','#ffd166','#9ecbff','#c3a6ff','#a8e6cf','#ffb703'];
+
+  // 气球
+  for (var i = 0; i < 12; i++) {
+    var b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.background = colors[Math.floor(Math.random()*colors.length)];
+    b.style.animationDuration = (6 + Math.random()*6) + 's';
+    b.style.animationDelay = (Math.random()*6) + 's';
+    b.style.width = b.style.height = (45 + Math.random()*30) + 'px';
+    document.body.appendChild(b);
+  }
+
+  // 礼花
+  var canvas = document.getElementById('confetti');
+  var ctx = canvas.getContext('2d');
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  var particles = [];
+  function spawn(x, y) {
+    for (var i = 0; i < 60; i++) {
+      var angle = Math.random() * Math.PI * 2;
+      var speed = 3 + Math.random() * 5;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(angle)*speed,
+        vy: Math.sin(angle)*speed - 2,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        size: 6 + Math.random()*6,
+        life: 80
+      });
+    }
+  }
+  function loop() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles = particles.filter(function(p){ return p.life > 0; });
+    particles.forEach(function(p){
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.08; p.life--;
+      ctx.globalAlpha = p.life / 80;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  function fire() {
+    spawn(innerWidth/2, innerHeight/3);
+    setTimeout(function(){ spawn(innerWidth/4, innerHeight/3); }, 300);
+    setTimeout(function(){ spawn(innerWidth*3/4, innerHeight/3); }, 600);
+  }
+
+  // 倒计时
+  var countdownBox = document.getElementById('countdownBox');
+  var mainCard = document.getElementById('mainCard');
+
+  function enterMain() {
+    countdownBox.style.display = 'none';
+    mainCard.style.display = 'block';
+    setTimeout(fire, 500);
+  }
+
+  function updateCountdown() {
+    var target = new Date(BIRTHDAY.replace(/-/g, '/')).getTime();
+    if (isNaN(target)) return;
+    var now = Date.now();
+    var diff = target - now;
+    if (diff <= 0) { enterMain(); return; }
+    var d = Math.floor(diff/86400000); diff -= d*86400000;
+    var h = Math.floor(diff/3600000);  diff -= h*3600000;
+    var m = Math.floor(diff/60000);    diff -= m*60000;
+    var s = Math.floor(diff/1000);
+    document.getElementById('d').textContent = d;
+    document.getElementById('h').textContent = h;
+    document.getElementById('m').textContent = m;
+    document.getElementById('s').textContent = s;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // 吹蜡烛
+  var flame = document.getElementById('flame');
+  var cake = document.getElementById('cake');
+  var hint = document.getElementById('hint');
+  var blown = false;
+
+  function blowOut() {
+    if (blown) return;
+    blown = true;
+    flame.classList.add('out');
+    hint.textContent = '🌬️ 蜡烛吹灭啦！快许个愿～';
+    fire();
+    setTimeout(showWish, 800);
+  }
+  function relight() {
+    blown = false;
+    flame.classList.remove('out');
+    hint.textContent = '💡 点一下蛋糕，就能吹灭蜡烛';
+  }
+  cake.addEventListener('click', blowOut);
+
+  function showWish() { document.getElementById('wishPop').style.display = 'flex'; }
+  function closePop() { document.getElementById('wishPop').style.display = 'none'; }
+</script>
+</body>
+</html>
